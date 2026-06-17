@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luna Bistro | Система бронирования столиков</title>
+  <meta name="description" content="Забронируйте столик в Luna Bistro. Интерактивная схема зала и менеджер бронирования в реальном времени.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌙</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigation Bar -->
+    <header class="navbar">
+      <div class="brand">
+        <h1 class="restaurant-logo">Luna Bistro</h1>
+        <p class="subtitle">Бронирование столиков | Изысканная кухня и живописные виды</p>
+      </div>
+      <div class="nav-actions">
+        <button id="open-admin-btn" class="btn btn-secondary">
+          <span style="color: var(--accent-gold); margin-right: 8px;">🔑</span> Панель управляющего
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Client Reservation View -->
+    <main id="main-booking-view" class="booking-dashboard">
+      
+      <!-- Interactive Floor Plan & Filters Column -->
+      <section class="interactive-panel">
+        <h2 style="font-size: 1.6rem; margin-bottom: 20px; color: #fff;">1. Выберите дату, время и гостей</h2>
+        
+        <!-- Filter Bar -->
+        <div class="filter-row">
+          <div class="input-group">
+            <label for="booking-date">Выберите дату</label>
+            <input type="date" id="booking-date">
+          </div>
+          
+          <div class="input-group">
+            <label>Удобное время</label>
+            <div id="time-slots-container" class="time-slots">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+          
+          <div class="input-group">
+            <label for="party-size">Гости</label>
+            <select id="party-size">
+              <option value="1">1 гость</option>
+              <option value="2" selected>2 гостя</option>
+              <option value="3">3 гостя</option>
+              <option value="4">4 гостя</option>
+              <option value="5">5 гостей</option>
+              <option value="6">6 гостей</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 style="font-size: 1.6rem; margin-top: 10px; margin-bottom: 15px; color: #fff;">2. Выберите свободный столик</h2>
+        
+        <!-- SVG Floor Plan Rendering Area -->
+        <div id="floorplan-container" class="floorplan-wrapper">
+          <!-- Rendered dynamically by floorplan.js -->
+        </div>
+
+        <!-- Layout Map Legend -->
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-color available"></div>
+            <span>Свободен</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color selected"></div>
+            <span>Ваш выбор</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color booked"></div>
+            <span>Занят</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color disabled"></div>
+            <span>Не подходит по размеру</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Booking Form / Sidebar Panel -->
+      <aside class="booking-panel">
+        
+        <!-- State 1: No table selected (Empty State) -->
+        <div id="sidebar-placeholder" class="sidebar-placeholder">
+          <div class="placeholder-icon">🌙</div>
+          <h3>Выберите столик</h3>
+          <p>Пожалуйста, нажмите на свободный столик (зеленые круги или прямоугольники) на схеме зала, чтобы начать бронирование.</p>
+        </div>
+
+        <!-- State 2: Table selected (Form) -->
+        <div id="sidebar-form-content" class="sidebar-form-content" style="display: none;">
+          <h2 style="color: #fff;">3. Завершите бронирование</h2>
+          
+          <!-- Selected Table Info Component -->
+          <div id="selected-table-display">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <!-- Guest Info Form -->
+          <form id="booking-details-form" class="booking-form">
+            <div class="input-group">
+              <label for="guest-name">Имя и фамилия *</label>
+              <input type="text" id="guest-name" placeholder="Иван Иванов" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="guest-phone">Номер телефона *</label>
+              <input type="tel" id="guest-phone" placeholder="+7 (999) 000-00-00" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="guest-email">Электронная почта *</label>
+              <input type="email" id="guest-email" placeholder="ivan.ivanov@gmail.com" required>
+            </div>
+            
+            <div class="input-group">
+              <label for="special-requests">Особые пожелания (необязательно)</label>
+              <textarea id="special-requests" rows="3" placeholder="Аллергии, доступ для колясок, детский стульчик, пожелания по декору..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Подтвердить бронирование</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Administrative Panel View (Hidden by default) -->
+    <main id="admin-dashboard-view" class="admin-dashboard hidden">
+      <!-- Generated dynamically by admin.js -->
+    </main>
+  </div>
+
+  <!-- Booking Success Modal (Digital Ticket / Receipt Pass) -->
+  <div id="success-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <button id="close-modal-btn" class="close-btn">&times;</button>
+      </div>
+      
+      <div class="ticket-pass">
+        <div class="ticket-header">
+          <div class="success-icon">✦</div>
+          <h2>Бронирование подтверждено</h2>
+          <p>Мы ждем вас!</p>
+        </div>
+        
+        <!-- Digital Receipt Card -->
+        <div class="receipt-box">
+          <div class="ticket-ref-title">Код бронирования</div>
+          <div id="pass-ref" class="ticket-ref-value">#B-MOCK-1</div>
+          
+          <div class="receipt-row">
+            <span class="receipt-label">Имя гостя</span>
+            <span id="pass-name" class="receipt-value">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="receipt-label">Дата</span>
+            <span id="pass-date" class="receipt-value">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="receipt-label">Время прибытия</span>
+            <span id="pass-time" class="receipt-value">-</span>
+          </div>
+          
+          <hr class="receipt-divider">
+          
+          <div class="receipt-row">
+            <span class="receipt-label">Выбранный столик</span>
+            <span id="pass-table" class="receipt-value">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="receipt-label">Количество гостей</span>
+            <span id="pass-guests" class="receipt-value">-</span>
+          </div>
+        </div>
+
+        <div class="ticket-actions">
+          <button id="modal-done-btn" class="btn btn-primary">Готово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip overlay placeholder -->
+  <div id="table-tooltip" class="table-tooltip"></div>
+
+  <!-- Admin Password Modal -->
+  <div id="admin-auth-modal" class="modal-overlay">
+    <div class="modal-container auth-modal-container">
+      <div class="auth-modal-body">
+        <div class="auth-icon">🔐</div>
+        <h2 class="auth-title">Панель управляющего</h2>
+        <p class="auth-subtitle">Введите пароль для доступа к администрированию</p>
+
+        <form id="admin-auth-form" class="auth-form">
+          <div class="auth-input-group">
+            <input 
+              type="password" 
+              id="admin-password-input" 
+              class="auth-input" 
+              placeholder="Введите пароль..."
+              autocomplete="off"
+            >
+            <button type="button" id="auth-toggle-btn" class="auth-eye-btn" title="Показать/скрыть пароль">👁</button>
+          </div>
+          <div id="auth-error-msg" class="auth-error hidden">
+            ❌ Неверный пароль. Попробуйте ещё раз.
+          </div>
+          <div class="auth-btn-row">
+            <button type="button" id="auth-cancel-btn" class="btn btn-secondary">Отмена</button>
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary">Войти</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Core Bootstrapper -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
